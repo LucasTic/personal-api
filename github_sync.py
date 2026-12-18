@@ -8,7 +8,7 @@ print(url)
 
 response = urllib.request.urlopen(url)
 events = json.load(response)
-print("Events founds:", len(events))
+print("Events found:", len(events))
 
 for event in events:
     if event["type"] == "PushEvent":

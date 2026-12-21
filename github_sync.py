@@ -15,12 +15,12 @@ db = sqlite3.connect("personal.db")
 
 cursor = db.cursor()
 
-cursor.execute("CREATE TABLE IF NOT EXISTS pushes (created_at TEXT, repo TEXT)")
+cursor.execute("CREATE TABLE IF NOT EXISTS pushes (created_at TEXT, repo TEXT, UNIQUE(created_at, repo))")
 
 for event in events:
     if event["type"] == "PushEvent":
         print(event["created_at"], event["repo"]["name"])
-        cursor.execute("INSERT INTO pushes VALUES (?,?)",(event["created_at"], event["repo"]["name"]))
+        cursor.execute("INSERT OR IGNORE INTO pushes VALUES (?,?)",(event["created_at"], event["repo"]["name"]))
 
 db.commit()
 

@@ -1,5 +1,6 @@
 import os
 from dotenv import load_dotenv
+import sqlite3
 
 load_dotenv()
 from urllib.parse import urlencode
@@ -62,3 +63,17 @@ request = urllib.request.Request(
 )
 recovery = json.load(urllib.request.urlopen(request))
 print("Recovery records:", len(recovery["records"]))
+
+db = sqlite3.connect("personal.db")
+cursor = db.cursor()
+cursor.execute("CREATE TABLE IF NOT EXISTS recovery (cycle_id INTEGER UNIQUE, created_at TEXT, recovery_score REAL, resting_heart_rate REAL, hrv REAL)")
+
+
+for record in recovery["records"]:
+    if record["score_state"] == "SCORED":
+        score = record["score"]
+        cursor.execute("INSERT OR IGNORE INTO recovery VALUES (?,?,?,?,?)", 
+                       (record["cycle_id"], record["created_at"], score["recovery_score"], 
+                        score["resting_heart_rate"], score["hrv_rmssd_milli"]))
+
+db.commit()

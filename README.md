@@ -7,3 +7,6 @@ Planned: add WHOOP data and other personal data trackers, then serve it all thro
 How to Run: Run `python3 github_sync.py`, then when prompted enter a GitHub username
 
 Saves each push to a local SQLite database and skips events it has already registered
+
+## Privacy
+All WHOOP data stays on my computer and is never shared

@@ -9,7 +9,7 @@ params = {
     "client_id": os.getenv("WHOOP_CLIENT_ID"),
     "redirect_uri": "http://localhost:8080/callback",
     "response_type": "code",
-    "scope": "read:recovery read:cycles read:sleep read:workout",
+    "scope": "read:recovery read:cycles read:sleep read:workout offline",
     "state": "abc12345",
 
 }
@@ -54,6 +54,8 @@ request = urllib.request.Request("https://api.prod.whoop.com/oauth/oauth2/token"
 response = urllib.request.urlopen(request)
 tokens = json.load(response)
 print("Token keys:", list(tokens.keys()))
+with open("tokens.json", "w") as f:
+    json.dump(tokens, f)
 
 access_token = tokens["access_token"]
 

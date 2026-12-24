@@ -1,27 +1,15 @@
-import json
-import urllib.request
-from whoop_token import get_access_token
+from whoop_token import fetch_all
 
-token = get_access_token()
-
-request = urllib.request.Request(
-    "https://api.prod.whoop.com/developer/v2/activity/workout?limit=5",
-    headers={"Authorization": "Bearer " + token, "User-Agent": "personal-api/1.0"}
-)
-workouts = json.load(urllib.request.urlopen(request))
-print("Workout records:", len(workouts["records"]))
-print("Record keys:", list(workouts["records"][0].keys()))
-print("Score keys:", list(workouts["records"][0]["score"].keys()))
-
-
+records = fetch_all("activity/workout")
+print("Workout records:", len(records))
 import sqlite3
 
 db = sqlite3.connect("personal.db")
 cursor = db.cursor()
 cursor.execute("CREATE TABLE IF NOT EXISTS workouts (workout_id TEXT UNIQUE, start TEXT, end TEXT, sport TEXT, strain REAL, avg_hr REAL, max_hr REAL)")
 
-for record in workouts["records"]:
-    if record["score_state"] == "SCORED":
+for record in records:
+    if record["score_state"] == "SCORED" and record["score"]:
         score = record["score"]
         cursor.execute("INSERT OR IGNORE INTO workouts VALUES (?,?,?,?,?,?,?)",
                        (record["id"], record["start"], record["end"], record["sport_name"], 

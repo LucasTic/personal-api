@@ -1,16 +1,19 @@
 import os
+import secrets
 from dotenv import load_dotenv
 import sqlite3
 
 load_dotenv()
 from urllib.parse import urlencode
+state = secrets.token_urlsafe(16)
+
 
 params = {
     "client_id": os.getenv("WHOOP_CLIENT_ID"),
     "redirect_uri": "http://localhost:8080/callback",
     "response_type": "code",
     "scope": "read:recovery read:cycles read:sleep read:workout offline",
-    "state": "abc12345",
+    "state": state,
 
 }
 
@@ -26,6 +29,11 @@ result = {}
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         query = parse_qs(urlparse(self.path).query)
+        if query.get("state", [None])[0] != state:
+            print("State mismatch, ignoring request.")
+            self.send_response(400)
+            self.end_headers()
+            return
         result["code"] = query["code"][0]
         print("Got code:", "code" in query)
         self.send_response(200)

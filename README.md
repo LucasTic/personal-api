@@ -15,6 +15,21 @@ Re-running any script is safe. Duplicate records are skipped.
 ## Privacy
 All WHOOP data stays on my computer and is never shared
 
+## Try it with sample data
+
+No WHOOP account needed. Install Flask, generate fake data, and start the API:
+
+```
+pip3 install flask
+python3 make_sample.py
+DB_PATH=sample.db python3 api.py
+```
+
+Then open `http://127.0.0.1:5001/recovery`.
+
+To use your own data, run the WHOOP scripts and start the API with `python3 api.py`.
+
+
 ## API Endpoints
 
 Run `python3 api.py`, then open `http://127.0.0.1:5001`.
